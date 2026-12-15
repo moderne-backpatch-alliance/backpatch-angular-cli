@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 19.2.28-backpatch-00001
+baseline: v19.2.27+backpatch.baseline
+fixes:
+  - cve: CVE-2026-104871
+    upstream_fix_url: https://github.com/angular/angular-cli/commit/c3e5982e49705f0f6a913cb94622b4c555d2d914
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-104871
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-angular-cli/compare/e6cd18387400~1...c54b770dcedf
+    basis: backport
+    artifacts:
+      - "@angular/ssr"
+    note: "New in this release; upstream's fix in 20.3.36 (c3e5982), applied unchanged to 19.2.27. Before CommonEngine reads a prerendered page, or looks it up in its cache, the page's path must lie within publicPath by its relative path. It was compared with publicPath as a string prefix, which a directory beside publicPath whose name starts the same way also matches, and only after the cache lookup. Upstream's fix has no test; the added spec covers prerendered pages within publicPath, and one of its cases, a publicPath that is the working directory, fails without the fix. The refusal of a path outside publicPath, which the advisory describes for Windows, has no test."
+tests:
+  commit: c54b770dcedf106ccc58c918ae61156e15b6241e
+  command: jasmine on packages/angular/ssr/test and packages/angular/ssr/node/test, compiled with tsc and bundled with esbuild 0.25.4, each spec's result recorded into the JUnit report
+  runtime: Node.js v18.20.8, macOS 27.2 arm64
+  report: ssr-19.2.28-backpatch-00001-tests.zip
+  report_sha256: 34103acf93939be8dcf71dcee8ed0a4dd1c4f53030caed8810e46ea6798d019d
+  result: pass
+  note: "upstream's jasmine suites packages/angular/ssr/test and packages/angular/ssr/node/test, the node specs on the packed package's files at the tested commit: 210 tests, 210 passed, 0 failed, 0 skipped. The CVE tests (packages/angular/ssr/node/test/common-engine_spec.ts), with this release's production lines reverted at the tested commit: 3 tests, 2 passed, 1 failed, 0 skipped; with them: 3 tests, 3 passed, 0 failed, 0 skipped. Built with tsc 5.8.1-rc and rollup 4.27.4 on upstream's ng_package rollup config, without Bazel (every bundle, source map and typing of the unpatched 19.2.27 is npmjs's byte for byte) in a directory named angular-cli, 19 of npmjs's 22 files for 19.2.27 are identical; the rest are fesm2022/node.mjs, fesm2022/node.mjs.map, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
