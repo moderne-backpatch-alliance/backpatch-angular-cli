@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 19.2.28-backpatch-00001
+release: 19.2.28-backpatch-00002
 baseline: v19.2.27+backpatch.baseline
 fixes:
   - cve: CVE-2026-104871
@@ -10,12 +10,20 @@ fixes:
     basis: backport
     artifacts:
       - "@angular/ssr"
-    note: "New in this release; upstream's fix in 20.3.36 (c3e5982), applied unchanged to 19.2.27. Before CommonEngine reads a prerendered page, or looks it up in its cache, the page's path must lie within publicPath by its relative path. It was compared with publicPath as a string prefix, which a directory beside publicPath whose name starts the same way also matches, and only after the cache lookup. Upstream's fix has no test; the added spec covers prerendered pages within publicPath, and one of its cases, a publicPath that is the working directory, fails without the fix. The refusal of a path outside publicPath, which the advisory describes for Windows, has no test."
+    note: "Carried from 19.2.28-backpatch-00001; upstream's fix in 20.3.36 (c3e5982), applied unchanged to 19.2.27. Before CommonEngine reads a prerendered page, or looks it up in its cache, the page's path must lie within publicPath by its relative path. It was compared with publicPath as a string prefix, which a directory beside publicPath whose name starts the same way also matches, and only after the cache lookup. Upstream's fix has no test; the added spec covers prerendered pages within publicPath, and one of its cases, a publicPath that is the working directory, fails without the fix. The refusal of a path outside publicPath, which the advisory describes for Windows, has no test."
+  - cve: GHSA-6f35-j6gv-mcmq
+    upstream_fix_url: https://github.com/angular/angular-cli/commit/f39f78462cab531b377e24ab4f82d08174128423
+    advisory_url: https://github.com/advisories/GHSA-6f35-j6gv-mcmq
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-angular-cli/commit/7ed5c6468a81
+    basis: backport
+    artifacts:
+      - "@angular/ssr"
+    note: "New in this release; upstream's fix in 21.2.33 (f39f784), applied unchanged to 19.2.27. The host, protocol, port and path of a request are checked as they are used to build its URL. An empty X-Forwarded-Host, or a Host with a comma, passed the check before and then changed the path that was rendered. The advisory's part about the Forwarded header does not apply: 19.2 does not read that header. You are affected only if you use `AngularNodeAppEngine` or `createWebRequestFromNodeRequest`. A request whose `Host`, `X-Forwarded-Host`, `X-Forwarded-Proto` or `X-Forwarded-Port` is malformed, or that has no host at all, now gets a 400 response from `AngularNodeAppEngine`, and `createWebRequestFromNodeRequest` throws an error for it. An empty `X-Forwarded-Host` or `X-Forwarded-Proto` counts as malformed, so a proxy must leave the header out instead of sending it empty."
 tests:
-  commit: c54b770dcedf106ccc58c918ae61156e15b6241e
+  commit: 7ed5c6468a811a8613e8a722a0ed8f97d0511568
   command: jasmine on packages/angular/ssr/test and packages/angular/ssr/node/test, compiled with tsc and bundled with esbuild 0.25.4, each spec's result recorded into the JUnit report
   runtime: Node.js v18.20.8, macOS 27.2 arm64
-  report: ssr-19.2.28-backpatch-00001-tests.zip
-  report_sha256: 34103acf93939be8dcf71dcee8ed0a4dd1c4f53030caed8810e46ea6798d019d
+  report: ssr-19.2.28-backpatch-00002-tests.zip
+  report_sha256: 69127dbd5c2beee83b65677357b4395854cfa15d8e1ffdff18521ab8b07fe0e4
   result: pass
-  note: "upstream's jasmine suites packages/angular/ssr/test and packages/angular/ssr/node/test, the node specs on the packed package's files at the tested commit: 210 tests, 210 passed, 0 failed, 0 skipped. The CVE tests (packages/angular/ssr/node/test/common-engine_spec.ts), with this release's production lines reverted at the tested commit: 3 tests, 2 passed, 1 failed, 0 skipped; with them: 3 tests, 3 passed, 0 failed, 0 skipped. Built with tsc 5.8.1-rc and rollup 4.27.4 on upstream's ng_package rollup config, without Bazel (every bundle, source map and typing of the unpatched 19.2.27 is npmjs's byte for byte) in a directory named angular-cli, 19 of npmjs's 22 files for 19.2.27 are identical; the rest are fesm2022/node.mjs, fesm2022/node.mjs.map, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's jasmine suites packages/angular/ssr/test and packages/angular/ssr/node/test, the node specs on the packed package's files at the tested commit: 219 tests, 219 passed, 0 failed, 0 skipped. The CVE tests (packages/angular/ssr/node/test/request_spec.ts packages/angular/ssr/test/app-engine_spec.ts packages/angular/ssr/test/utils/validation_spec.ts), with this release's production lines reverted at the tested commit: 219 tests, 212 passed, 7 failed, 0 skipped; with them: 219 tests, 219 passed, 0 failed, 0 skipped. Built with tsc 5.8.1-rc and rollup 4.27.4 on upstream's ng_package rollup config, without Bazel (every bundle, source map and typing of the unpatched 19.2.27 is npmjs's byte for byte) in a directory named angular-cli, 16 of npmjs's 22 files for 19.2.27 are identical; the rest are fesm2022/node.mjs, fesm2022/node.mjs.map, fesm2022/ssr.mjs, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build. The npm release skips its baseline file check (--skip-baseline-files): the content-hashed name of fesm2022/validation-*.mjs and of its map differs from npmjs 19.2.27's, and a person reviews the normalized diff instead. The file list is otherwise npmjs's."
